@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HabitFlow | Perfil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body class="bg-[#020617] text-slate-200 min-h-screen p-4 md:p-10">
+    <div class="max-w-2xl mx-auto">
+
+        <header class="mb-10 flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-extrabold tracking-tight">
+                    <span class="bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-blue-500">
+                        👤 Perfil
+                    </span>
+                </h1>
+                <p class="text-slate-400 text-sm mt-1">Suas informações pessoais.</p>
+            </div>
+            <a href="/"
+                class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium transition">
+                ← Voltar
+            </a>
+        </header>
+
+        <!-- Card do perfil -->
+        <div class="glass rounded-3xl p-8 border border-white/10 mb-8">
+            <div class="flex items-center gap-6 mb-8">
+                <div class="text-6xl">{{ perfil['avatar'] }}</div>
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-100">{{ perfil['nome'] }}</h2>
+                    <p class="text-slate-400 text-sm mt-1">{{ perfil['bio'] or 'Sem bio ainda.' }}</p>
+                </div>
+            </div>
+
+            <form action="/perfil/salvar" method="post" class="space-y-4">
+                <div>
+                    <label class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 block">Avatar</label>
+                    <div class="flex gap-3 flex-wrap">
+                        {% for emoji in ['🧑', '👩', '🧔', '👨‍💻', '👩‍💻', '🦸', '🧙', '🐱', '🦊', '🐸'] %}
+                        <label class="cursor-pointer">
+                            <input type="radio" name="avatar" value="{{ emoji }}" class="hidden peer" {% if
+                                perfil['avatar']==emoji %}checked{% endif %}>
+                            <span
+                                class="text-2xl p-2 rounded-xl block peer-checked:bg-purple-500/30 peer-checked:ring-2 peer-checked:ring-purple-500 hover:bg-white/10 transition">
+                                {{ emoji }}
+                            </span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 block">Nome</label>
+                    <input name="nome" value="{{ perfil['nome'] }}" required
+                        class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 h-12 text-sm outline-none input-focus transition-all">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 block">Bio</label>
+                    <input name="bio" value="{{ perfil['bio'] }}" placeholder="Conte algo sobre você..."
+                        class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 h-12 text-sm outline-none input-focus transition-all">
+                </div>
+                <button
+                    class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 rounded-2xl py-3 text-sm font-bold tracking-wide transition shadow-lg shadow-purple-500/20 btn-anim">
+                    💾 SALVAR PERFIL
+                </button>
+            </form>
+        </div>
+
+        <!-- Resumo -->
+        <div class="grid grid-cols-2 gap-5">
+            <div class="glass rounded-2xl p-5 border border-white/10 text-center">
+                <p class="text-3xl font-extrabold text-purple-400">{{ habitos | length }}</p>
+                <p class="text-xs text-slate-400 mt-1 font-medium">Hábitos ativos</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/10 text-center">
+                <p class="text-3xl font-extrabold text-blue-400">{{ tarefas | length }}</p>
+                <p class="text-xs text-slate-400 mt-1 font-medium">Tarefas totais</p>
+            </div>
+        </div>
+
+    </div>
+</body>
+
+</html>
