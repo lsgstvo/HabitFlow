@@ -12,26 +12,51 @@
 <body class="bg-[#020617] text-slate-200 min-h-screen p-4 md:p-10">
     <div class="max-w-6xl mx-auto">
 
-        <header class="mb-10 flex items-center justify-between">
+        <header class="mb-10 flex items-center justify-between flex-wrap gap-4">
             <div>
                 <h1 class="text-4xl font-extrabold tracking-tight">
                     <span class="bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-blue-500">
                         🌊 HabitFlow
                     </span>
                 </h1>
-                <p class="text-slate-400 text-sm mt-1">Fluidez e consistência na sua vida.</p>
+                <p class="text-slate-400 text-sm mt-1">
+                    {% if usuario %}Olá, <span class="text-purple-400 font-semibold">{{ usuario['nome'] }}</span>!
+                    {% else %}Fluidez e consistência na sua vida.{% endif %}
+                </p>
             </div>
-            <nav class="flex gap-3">
+            <nav class="flex gap-2 flex-wrap">
                 <a href="/dashboard"
-                    class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium transition">
-                    📊 Dashboard
-                </a>
+                    class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium transition">📊
+                    Dashboard</a>
+                <a href="/pomodoro"
+                    class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium transition">🍅
+                    Foco</a>
                 <a href="/perfil"
-                    class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium transition">
-                    👤 Perfil
-                </a>
+                    class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium transition">👤
+                    Perfil</a>
+                {% if usuario %}
+                <form action="/logout" method="post">
+                    <button
+                        class="px-4 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 text-sm font-medium transition">Sair</button>
+                </form>
+                {% else %}
+                <a href="/login"
+                    class="px-4 py-2 rounded-xl bg-purple-600/30 hover:bg-purple-600/50 border border-purple-500/30 text-purple-300 text-sm font-medium transition">Login</a>
+                {% endif %}
             </nav>
         </header>
+
+        <!-- Categorias -->
+        {% if categorias %}
+        <div class="flex gap-2 flex-wrap mb-6">
+            {% for c in categorias %}
+            <span class="px-3 py-1 rounded-full text-xs font-bold border"
+                {{ ('style="background: ' ~ c['cor'] ~ '22; border-color: ' ~ c['cor'] ~ '55; color: ' ~ c['cor'] ~ ';"') | safe }}>
+                {{ c['nome'] }}
+            </span>
+            {% endfor %}
+        </div>
+        {% endif %}
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
@@ -46,11 +71,35 @@
                         class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 h-12 text-sm outline-none input-focus placeholder:text-slate-500 transition-all">
                     <input name="descricao" placeholder="Por que isso é importante?"
                         class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 h-12 text-sm outline-none input-focus placeholder:text-slate-500 transition-all">
-                    <button
-                        class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 rounded-2xl py-3 text-sm font-bold tracking-wide transition shadow-lg shadow-purple-500/20 btn-anim">
-                        + CRIAR HÁBITO
-                    </button>
+                    <div class="grid grid-cols-2 gap-3">
+                        <select name="categoria_id"
+                            class="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 h-12 text-sm outline-none transition-all cursor-pointer">
+                            <option value="" class="bg-slate-900">Sem categoria</option>
+                            {% for c in categorias %}
+                            <option value="{{ c['id'] }}" class="bg-slate-900">{{ c['nome'] }}</option>
+                            {% endfor %}
+                        </select>
+                        <button
+                            class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 rounded-2xl text-sm font-bold tracking-wide transition shadow-lg shadow-purple-500/20 btn-anim">
+                            + CRIAR
+                        </button>
+                    </div>
                 </form>
+
+                <!-- Nova categoria inline -->
+                <details class="mb-5">
+                    <summary class="text-xs text-slate-500 cursor-pointer hover:text-slate-300 transition mb-2">+ Nova
+                        categoria</summary>
+                    <form action="/categorias/criar" method="post" class="flex gap-2 mt-2">
+                        <input name="nome" placeholder="Nome" required
+                            class="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs outline-none input-focus">
+                        <input name="cor" type="color" value="#a855f7"
+                            class="h-9 w-12 rounded-xl border border-white/10 bg-white/5 cursor-pointer">
+                        <button
+                            class="bg-purple-600/50 hover:bg-purple-600 px-3 rounded-xl text-xs font-bold transition">OK</button>
+                    </form>
+                </details>
+
                 <div class="space-y-3">
                     {% for h in habitos %}
                     <div class="bg-white/5 border border-white/5 rounded-2xl px-5 py-4 transition hover:bg-white/10">
@@ -60,14 +109,18 @@
                                 {% if h['descricao'] %}
                                 <p class="text-xs text-slate-400 mt-0.5">{{ h['descricao'] }}</p>
                                 {% endif %}
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs font-bold px-2 py-1 rounded-lg
-                                    {% if h['streak'] > 0 %}bg-amber-500/20 text-amber-400 border border-amber-500/30
-                                    {% else %}bg-white/5 text-slate-500{% endif %}">
-                                    🔥 {{ h['streak'] }}d
+                                {% if h['categoria_nome'] %}
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full mt-1 inline-block"
+                                    {{ ('style="background: ' ~ h['categoria_cor'] ~ '22; color: ' ~ h['categoria_cor'] ~ ';"') | safe }}>
+                                    {{ h['categoria_nome'] }}
                                 </span>
+                                {% endif %}
                             </div>
+                            <span class="text-xs font-bold px-2 py-1 rounded-lg
+                                {% if h['streak'] > 0 %}bg-amber-500/20 text-amber-400 border border-amber-500/30
+                                {% else %}bg-white/5 text-slate-500{% endif %}">
+                                🔥 {{ h['streak'] }}d
+                            </span>
                         </div>
                         <div class="flex gap-2 mt-3">
                             {% if not h['feito_hoje'] %}
@@ -85,9 +138,7 @@
                             {% endif %}
                             <form action="/habitos/{{ h['id'] }}/deletar" method="post">
                                 <button
-                                    class="bg-red-500/10 hover:bg-red-500/30 text-red-400 text-xs font-bold px-3 py-2 rounded-xl transition-all border border-red-500/20 btn-anim">
-                                    🗑
-                                </button>
+                                    class="bg-red-500/10 hover:bg-red-500/30 text-red-400 text-xs font-bold px-3 py-2 rounded-xl transition-all border border-red-500/20 btn-anim">🗑</button>
                             </form>
                         </div>
                     </div>
@@ -127,39 +178,29 @@
                     {% for t in tarefas %}
                     <div
                         class="bg-white/5 border border-white/5 rounded-2xl px-5 py-4 {% if t['concluida'] %}opacity-30{% endif %} transition hover:bg-white/10">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="flex-1">
-                                <p
-                                    class="font-bold text-slate-100 {% if t['concluida'] %}line-through{% endif %} text-sm">
-                                    {{ t['titulo'] }}</p>
-                                <div class="flex items-center gap-2 mt-1">
-                                    <span
-                                        class="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full
-                                        {% if t['prioridade'] == 'alta' %}bg-rose-500/20 text-rose-400 border border-rose-500/30
-                                        {% elif t['prioridade'] == 'media' %}bg-amber-500/20 text-amber-400 border border-amber-500/30
-                                        {% else %}bg-emerald-500/20 text-emerald-400 border border-emerald-500/30{% endif %}">
-                                        {{ t['prioridade'] }}
-                                    </span>
-                                    {% if t['prazo'] %}
-                                    <span class="text-[10px] text-slate-500">🗓️ {{ t['prazo'] }}</span>
-                                    {% endif %}
-                                </div>
-                            </div>
+                        <p class="font-bold text-slate-100 {% if t['concluida'] %}line-through{% endif %} text-sm">{{
+                            t['titulo'] }}</p>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full
+                                {% if t['prioridade'] == 'alta' %}bg-rose-500/20 text-rose-400 border border-rose-500/30
+                                {% elif t['prioridade'] == 'media' %}bg-amber-500/20 text-amber-400 border border-amber-500/30
+                                {% else %}bg-emerald-500/20 text-emerald-400 border border-emerald-500/30{% endif %}">
+                                {{ t['prioridade'] }}
+                            </span>
+                            {% if t['prazo'] %}<span class="text-[10px] text-slate-500">🗓️ {{ t['prazo'] }}</span>{%
+                            endif %}
                         </div>
                         <div class="flex gap-2 mt-3">
                             {% if not t['concluida'] %}
                             <form action="/tarefas/{{ t['id'] }}/concluir" method="post" class="flex-1">
                                 <button
-                                    class="w-full bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white text-xs font-bold py-2 rounded-xl transition-all border border-blue-500/30 btn-anim">
-                                    ✓ CONCLUIR
-                                </button>
+                                    class="w-full bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white text-xs font-bold py-2 rounded-xl transition-all border border-blue-500/30 btn-anim">✓
+                                    CONCLUIR</button>
                             </form>
                             {% endif %}
                             <form action="/tarefas/{{ t['id'] }}/deletar" method="post">
                                 <button
-                                    class="bg-red-500/10 hover:bg-red-500/30 text-red-400 text-xs font-bold px-3 py-2 rounded-xl transition-all border border-red-500/20 btn-anim">
-                                    🗑
-                                </button>
+                                    class="bg-red-500/10 hover:bg-red-500/30 text-red-400 text-xs font-bold px-3 py-2 rounded-xl transition-all border border-red-500/20 btn-anim">🗑</button>
                             </form>
                         </div>
                     </div>
@@ -197,9 +238,7 @@
                         </div>
                         <form action="/lembretes/{{ l['id'] }}/deletar" method="post">
                             <button
-                                class="bg-red-500/10 hover:bg-red-500/30 text-red-400 text-xs font-bold px-3 py-2 rounded-xl transition-all border border-red-500/20 btn-anim">
-                                🗑
-                            </button>
+                                class="bg-red-500/10 hover:bg-red-500/30 text-red-400 text-xs font-bold px-3 py-2 rounded-xl transition-all border border-red-500/20 btn-anim">🗑</button>
                         </form>
                     </div>
                     {% else %}
@@ -213,22 +252,16 @@
         </div>
     </div>
 
-    <script type="application/json" id="lembretes-data">
-        {{ lembretes | tojson | safe }}
-    </script>
+    <script type="application/json" id="lembretes-data">{{ lembretes | tojson | safe }}</script>
     <script>
-        // Notificações de lembrete no browser
         const lembretes = JSON.parse(document.getElementById('lembretes-data').textContent);
-
         if ("Notification" in window) {
             Notification.requestPermission();
             setInterval(() => {
                 const agora = new Date();
                 const horaAtual = agora.getHours().toString().padStart(2, '0') + ':' + agora.getMinutes().toString().padStart(2, '0');
                 lembretes.forEach(l => {
-                    if (l.horario === horaAtual) {
-                        new Notification("🔔 HabitFlow", { body: l.titulo });
-                    }
+                    if (l.horario === horaAtual) new Notification("🔔 HabitFlow", { body: l.titulo });
                 });
             }, 30000);
         }
