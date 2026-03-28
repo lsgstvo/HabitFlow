@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HabitFlow | Domine sua rotina</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body class="bg-[#020617] text-slate-200 min-h-screen p-4 md:p-10">
+    <div class="max-w-5xl mx-auto">
+        <header class="mb-12 flex flex-col items-center md:items-start text-center md:text-left">
+            <h1 class="text-5xl font-extrabold tracking-tight mb-2">
+                <span class="bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-blue-500">
+                    🌊 HabitFlow
+                </span>
+            </h1>
+            <p class="text-slate-400 text-lg font-medium opacity-80">Fluidez e consistência na sua vida.</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+
+            <!-- SEÇÃO HÁBITOS -->
+            <section class="glass rounded-3xl p-8 border border-white/10 card-hover">
+                <div class="flex items-center gap-3 mb-8">
+                    <div class="p-3 bg-purple-500/20 rounded-xl">
+                        <span class="text-2xl">✨</span>
+                    </div>
+                    <h2 class="text-2xl font-semibold text-purple-300">Hábitos Diários</h2>
+                </div>
+
+                <form action="/habitos/criar" method="post" class="mb-8 space-y-3">
+                    <input name="nome" placeholder="Escolha um novo hábito..." required
+                        class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 h-14 text-sm outline-none input-focus placeholder:text-slate-500 transition-all">
+                    <input name="descricao" placeholder="Por que isso é importante?"
+                        class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 h-14 text-sm outline-none input-focus placeholder:text-slate-500 transition-all">
+                    <button
+                        class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 rounded-2xl py-4 text-sm font-bold tracking-wide transition shadow-lg shadow-purple-500/20 btn-anim">
+                        + CRIAR NOVO HÁBITO
+                    </button>
+                </form>
+
+                <div class="space-y-3">
+                    {% for h in habitos %}
+                    <div
+                        class="flex items-center justify-between bg-white/5 border border-white/5 rounded-2xl px-5 py-4 transition hover:bg-white/10">
+                        <div>
+                            <p class="font-bold text-slate-100">{{ h['nome'] }}</p>
+                            {% if h['descricao'] %}
+                            <p class="text-xs text-slate-400 mt-0.5">{{ h['descricao'] }}</p>
+                            {% endif %}
+                        </div>
+                        <form action="/habitos/{{ h['id'] }}/checkin" method="post">
+                            <button
+                                class="bg-purple-600/30 hover:bg-purple-600 text-purple-200 hover:text-white text-xs font-bold px-4 py-2 rounded-xl transition-all border border-purple-500/30 btn-anim">
+                                FEITO
+                            </button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-10 opacity-40">
+                        <p class="text-sm">Nenhum hábito cadastrado ainda.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- SEÇÃO TAREFAS -->
+            <section class="glass rounded-3xl p-8 border border-white/10 card-hover">
+                <div class="flex items-center gap-3 mb-8">
+                    <div class="p-3 bg-blue-500/20 rounded-xl">
+                        <span class="text-2xl">🎯</span>
+                    </div>
+                    <h2 class="text-2xl font-semibold text-blue-300">Tarefas & Foco</h2>
+                </div>
+
+                <form action="/tarefas/criar" method="post" class="mb-8 space-y-3">
+                    <input name="titulo" placeholder="O que precisa ser feito?" required
+                        class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 h-14 text-sm outline-none input-focus placeholder:text-slate-500 transition-all">
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="relative">
+                            <select name="prioridade"
+                                class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 h-14 text-sm outline-none appearance-none focus:border-blue-500 transition-all cursor-pointer">
+                                <option value="baixa" class="bg-slate-900">🟢 Baixa</option>
+                                <option value="media" selected class="bg-slate-900">🟡 Média</option>
+                                <option value="alta" class="bg-slate-900">🔴 Alta</option>
+                            </select>
+                        </div>
+                        <input name="prazo" type="date"
+                            class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 h-14 text-sm outline-none focus:border-blue-500 transition-all cursor-pointer">
+                    </div>
+
+                    <button
+                        class="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 rounded-2xl py-4 text-sm font-bold tracking-wide transition shadow-lg shadow-blue-500/20 btn-anim">
+                        + AGENDAR TAREFA
+                    </button>
+                </form>
+
+                <div class="space-y-3">
+                    {% for t in tarefas %}
+                    <div
+                        class="flex items-center justify-between bg-white/5 border border-white/5 rounded-2xl px-5 py-4 {% if t['concluida'] %}opacity-30{% endif %} transition hover:bg-white/10">
+                        <div>
+                            <p class="font-bold text-slate-100 {% if t['concluida'] %}line-through{% endif %} text-sm">
+                                {{ t['titulo'] }}</p>
+                            <div class="flex items-center gap-2 mt-1">
+                                <span
+                                    class="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full 
+                                    {% if t['prioridade'] == 'alta' %}bg-rose-500/20 text-rose-400 border border-rose-500/30
+                                    {% elif t['prioridade'] == 'media' %}bg-amber-500/20 text-amber-400 border border-amber-500/30
+                                    {% else %}bg-emerald-500/20 text-emerald-400 border border-emerald-500/30{% endif %}">
+                                    {{ t['prioridade'] }}
+                                </span>
+                                {% if t['prazo'] %}
+                                <span class="text-[10px] text-slate-500 font-medium">🗓️ {{ t['prazo'] }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if not t['concluida'] %}
+                        <form action="/tarefas/{{ t['id'] }}/concluir" method="post">
+                            <button
+                                class="bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white text-xs font-bold px-4 py-2 rounded-xl transition-all border border-blue-500/30 btn-anim">
+                                OK
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-10 opacity-40">
+                        <p class="text-sm">Tudo limpo por aqui.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+        </div>
+    </div>
+</body>
+
+</html>
